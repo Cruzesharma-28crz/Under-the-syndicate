@@ -15,10 +15,10 @@ SdlApplication::~SdlApplication() {
 }
 bool SdlApplication::initialize(const std::string& title,const uts::core::Config& config) {
     title_=title;
+    SDL_SetMainReady();
     if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_EVENTS|SDL_INIT_TIMER)!=0) {
         uts::core::Logger::instance().write(uts::core::LogLevel::Error,SDL_GetError()); return false;
     }
-    SDL_SetMainReady();
     const int width=std::clamp(config.getInt("window.width",960),640,3840);
     const int height=std::clamp(config.getInt("window.height",540),360,2160);
     Uint32 flags=SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI;
@@ -30,6 +30,7 @@ bool SdlApplication::initialize(const std::string& title,const uts::core::Config
         if (!controller_) uts::core::Logger::instance().write(uts::core::LogLevel::Warning,SDL_GetError());
     }
     SDL_StartTextInput();
+    targetFrameMs_=1000.0f/static_cast<float>(std::clamp(config.getInt("performance.target_fps",30),15,120));
     time_.reset();
     uts::core::Logger::instance().write(uts::core::LogLevel::Info,"SDL application initialized.");
     return true;
@@ -103,11 +104,15 @@ int SdlApplication::run() {
     if (!window_) return 1;
     running_=true; onStart();
     while(running_) {
+        const Uint64 frameStart=SDL_GetTicks64();
         processEvents();
         time_.tick();
         onUpdate(time_.deltaSeconds(),input_);
         titleTimer_+=time_.deltaSeconds();
         if (titleTimer_>=0.5f) { updateTitle(); titleTimer_=0.0f; }
+        const Uint64 frameElapsed=SDL_GetTicks64()-frameStart;
+        if (frameElapsed<static_cast<Uint64>(targetFrameMs_))
+            SDL_Delay(static_cast<Uint32>(targetFrameMs_-static_cast<float>(frameElapsed)));
     }
     onShutdown();
     return 0;
