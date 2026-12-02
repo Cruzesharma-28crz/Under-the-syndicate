@@ -64,6 +64,7 @@ if(UTS_BUILD_GAME_APP)
     target_link_libraries(uts_platform_sdl PUBLIC uts_engine_foundation ${UTS_SDL_TARGET})
 
     add_executable(under_the_syndicate game/main.cpp)
+    target_compile_definitions(under_the_syndicate PRIVATE SDL_MAIN_HANDLED)
     target_link_libraries(under_the_syndicate PRIVATE uts_platform_sdl)
 endif()
 
