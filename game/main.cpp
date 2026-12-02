@@ -1,3 +1,5 @@
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
 #include "core/Config.h"
 #include "core/Logger.h"
 #include "platform/sdl/SdlApplication.h"
@@ -15,6 +17,7 @@ protected:
 };
 int main(int argc,char** argv) {
     (void)argc; (void)argv;
+    SDL_SetMainReady();
     uts::core::Logger::instance().open("logs/uts.log");
     uts::core::Config config;
     config.setDefaults();
