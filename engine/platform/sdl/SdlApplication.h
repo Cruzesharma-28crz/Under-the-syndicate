@@ -30,5 +30,6 @@ private:
     uts::core::Time time_{};
     std::string title_;
     float titleTimer_=0.0f;
+    float targetFrameMs_=1000.0f/30.0f;
 };
 }
