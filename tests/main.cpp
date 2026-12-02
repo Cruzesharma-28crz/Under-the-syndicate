@@ -1,4 +1,11 @@
 #include <iostream>
+void runCoreTests();
 void runPaceTests();
 void runWorldTests();
-int main(){runPaceTests();runWorldTests();std::cout<<"All foundation tests passed.\n";return 0;}
+int main() {
+    runCoreTests();
+    runPaceTests();
+    runWorldTests();
+    std::cout << "All core, PACE and world tests passed.\\n";
+    return 0;
+}
