@@ -1,4 +1,4 @@
-name: C++ Foundation CI
+name: C++ Runtime CI
 on:
   push:
     branches: [main, "migration/**", "feature/**"]
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUTS_BUILD_TESTS=ON -DUTS_BUILD_DEMO=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUTS_BUILD_TESTS=ON -DUTS_BUILD_DEMO=ON -DUTS_BUILD_GAME_APP=ON -DUTS_FETCH_SDL2=ON
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test
