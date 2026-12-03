@@ -59,9 +59,15 @@ if(UTS_BUILD_GAME_APP)
         message(FATAL_ERROR "SDL2 is required for UTS_BUILD_GAME_APP. Install SDL2 or enable UTS_FETCH_SDL2.")
     endif()
 
+    find_package(OpenGL REQUIRED)
+
+    add_library(uts_renderer engine/render/LegacyRenderer.cpp)
+    target_include_directories(uts_renderer PUBLIC engine)
+    target_link_libraries(uts_renderer PUBLIC OpenGL::GL)
+
     add_library(uts_platform_sdl engine/platform/sdl/SdlApplication.cpp)
     target_include_directories(uts_platform_sdl PUBLIC engine)
-    target_link_libraries(uts_platform_sdl PUBLIC uts_engine_foundation ${UTS_SDL_TARGET})
+    target_link_libraries(uts_platform_sdl PUBLIC uts_engine_foundation ${UTS_SDL_TARGET} OpenGL::GL)
 
     add_executable(under_the_syndicate game/main.cpp)
     target_compile_definitions(under_the_syndicate PRIVATE SDL_MAIN_HANDLED)
