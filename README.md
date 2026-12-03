@@ -25,7 +25,7 @@ Run the application from the repository root so it can read `config/game.cfg`:
 - macOS: `./build/under_the_syndicate`
 - Windows: `build\\Release\\under_the_syndicate.exe` with a Visual Studio generator, or `build\\under_the_syndicate.exe` with a single-configuration generator.
 
-The SDL2 runtime currently provides a resizable application window, event loop, keyboard/mouse/controller input, basic touchscreen input mapping, frame timing, FPS title display, configuration and logging. The renderer and gameplay systems are still under development; this application window is not yet the playable game.
+The SDL2 runtime now creates an OpenGL 2.1 context and presents a third-person procedural city greybox. The desktop renderer includes a follow camera, mouse look, keyboard/controller/touch movement mapping, buildings, roads, sidewalks, street props and a placeholder player model. It is a playable movement/rendering prototype, not the complete story game.
 
 ## Controls currently mapped
 
@@ -44,11 +44,11 @@ The SDL2 runtime currently provides a resizable application window, event loop, 
 - Per-entity staggered simulation scheduler.
 - CPU frustum/AABB visibility test.
 - Distance-based chunk activation and retention.
-- SDL2 application lifecycle and shared input state.
+- SDL2 application lifecycle, shared input state and OpenGL 2.1 desktop renderer.
 - Config, logging, timing and automated tests.
 
 ## Android status
 
-The shared input model includes touchscreen actions and SDL2 can be built as an Android dependency, but Android packaging, activity integration, GLES renderer setup and APK validation are not yet complete.
+The shared input model includes touchscreen actions, but the current renderer is desktop OpenGL 2.1 only. Android packaging, activity integration, a separate OpenGL ES 2.0 renderer backend and APK validation are not yet complete.
 
 See `docs/development-roadmap.md`, `docs/performance-design.md`, and `assets/ASSET_SOURCES.md`.
