@@ -71,7 +71,7 @@ if(UTS_BUILD_GAME_APP)
 
     add_executable(under_the_syndicate game/main.cpp)
     target_compile_definitions(under_the_syndicate PRIVATE SDL_MAIN_HANDLED)
-    target_link_libraries(under_the_syndicate PRIVATE uts_platform_sdl)
+    target_link_libraries(under_the_syndicate PRIVATE uts_platform_sdl uts_renderer)
 endif()
 
 if(UTS_BUILD_TESTS)
