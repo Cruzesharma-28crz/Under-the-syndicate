@@ -10,6 +10,7 @@ using uts::core::GameAction;
 SdlApplication::SdlApplication() = default;
 SdlApplication::~SdlApplication() {
     if (controller_) SDL_GameControllerClose(controller_);
+    if (glContext_) SDL_GL_DeleteContext(glContext_);
     if (window_) SDL_DestroyWindow(window_);
     SDL_Quit();
 }
@@ -19,12 +20,21 @@ bool SdlApplication::initialize(const std::string& title,const uts::core::Config
     if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_EVENTS|SDL_INIT_TIMER)!=0) {
         uts::core::Logger::instance().write(uts::core::LogLevel::Error,SDL_GetError()); return false;
     }
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,1);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE,0);
     const int width=std::clamp(config.getInt("window.width",960),640,3840);
     const int height=std::clamp(config.getInt("window.height",540),360,2160);
-    Uint32 flags=SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI;
+    Uint32 flags=SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI|SDL_WINDOW_OPENGL;
     if (config.getBool("window.fullscreen",false)) flags|=SDL_WINDOW_FULLSCREEN_DESKTOP;
     window_=SDL_CreateWindow(title.c_str(),SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,width,height,flags);
     if (!window_) { uts::core::Logger::instance().write(uts::core::LogLevel::Error,SDL_GetError()); return false; }
+    glContext_=SDL_GL_CreateContext(window_);
+    if (!glContext_) { uts::core::Logger::instance().write(uts::core::LogLevel::Error,SDL_GetError()); return false; }
+    SDL_GL_MakeCurrent(window_,glContext_);
+    SDL_GL_SetSwapInterval(0);
     if (SDL_NumJoysticks()>0 && SDL_IsGameController(0)) {
         controller_=SDL_GameControllerOpen(0);
         if (!controller_) uts::core::Logger::instance().write(uts::core::LogLevel::Warning,SDL_GetError());
@@ -108,6 +118,8 @@ int SdlApplication::run() {
         processEvents();
         time_.tick();
         onUpdate(time_.deltaSeconds(),input_);
+        onRender();
+        SDL_GL_SwapWindow(window_);
         titleTimer_+=time_.deltaSeconds();
         if (titleTimer_>=0.5f) { updateTitle(); titleTimer_=0.0f; }
         const Uint64 frameElapsed=SDL_GetTicks64()-frameStart;
