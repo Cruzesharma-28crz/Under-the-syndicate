@@ -13,6 +13,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install OpenGL development files (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUTS_BUILD_TESTS=ON -DUTS_BUILD_DEMO=ON -DUTS_BUILD_GAME_APP=ON -DUTS_FETCH_SDL2=ON
       - name: Build
