@@ -3,7 +3,7 @@
 #if defined(__APPLE__)
 #include <OpenGL/gl.h>
 #else
-#include <SDL_opengl.h>
+#include <GL/gl.h>
 #endif
 
 #include <algorithm>
@@ -52,8 +52,7 @@ void quad(float ax, float ay, float az, float bx, float by, float bz,
 bool LegacyRenderer::initialize() {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
+    glDisable(GL_CULL_FACE);
     glShadeModel(GL_SMOOTH);
     glEnable(GL_COLOR_MATERIAL);
     glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
