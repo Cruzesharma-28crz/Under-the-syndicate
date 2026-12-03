@@ -17,6 +17,7 @@ public:
 protected:
     virtual void onStart() {}
     virtual void onUpdate(float deltaSeconds,const uts::core::InputState& input) = 0;
+    virtual void onRender() {}
     virtual void onShutdown() {}
     SDL_Window* window() const { return window_; }
 private:
@@ -24,6 +25,7 @@ private:
     void updateController();
     void updateTitle();
     SDL_Window* window_=nullptr;
+    SDL_GLContext glContext_=nullptr;
     SDL_GameController* controller_=nullptr;
     bool running_=false;
     uts::core::InputState input_{};
