@@ -25,6 +25,7 @@ private:
     void loadScene();
     void createProject();
     std::vector<SceneObject> objects_;
+    RenderTexture2D viewport_{};
     int selected_ = 0;
     Camera3D camera_{};
     std::string projectName_ = "UntitledProject";

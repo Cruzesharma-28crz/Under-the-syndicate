@@ -10,7 +10,7 @@
 #include <nlohmann/json.hpp>
 #include <rlImGui.h>
 #include <raymath.h>
-#include <spdlog/spdlog.h>
+#include <rlgl.h>
 
 namespace fs = std::filesystem;
 using nlohmann::json;
@@ -23,9 +23,10 @@ Color objectColor(int index) {
 }
 
 int EditorApplication::run() {
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(1280, 800, "PACE Engine 0.1.0");
     SetTargetFPS(60);
+    viewport_ = LoadRenderTexture(1100, 650);
     camera_.position = {10.0f, 9.0f, 10.0f};
     camera_.target = {0.0f, 0.0f, 0.0f};
     camera_.up = {0.0f, 1.0f, 0.0f};
@@ -45,26 +46,36 @@ int EditorApplication::run() {
         }
 
         BeginDrawing();
-        ClearBackground(Color{35, 40, 49, 255});
+        ClearBackground(Color{25, 29, 36, 255});
         drawScene();
         drawEditorUI();
         EndDrawing();
     }
     rlImGuiShutdown();
+    UnloadRenderTexture(viewport_);
     CloseWindow();
     return 0;
 }
 
 void EditorApplication::drawScene() {
+    BeginTextureMode(viewport_);
+    ClearBackground(Color{38, 45, 55, 255});
     BeginMode3D(camera_);
     DrawGrid(40, 1.0f);
     for (std::size_t i = 0; i < objects_.size(); ++i) {
         const auto& o = objects_[i];
         const Vector3 size{std::max(0.05f, o.scale.x), std::max(0.05f, o.scale.y), std::max(0.05f, o.scale.z)};
-        DrawCubeV(o.position, size, i == static_cast<std::size_t>(selected_) ? objectColor(static_cast<int>(i)) : Color{105, 139, 164, 255});
-        DrawCubeWiresV(o.position, size, Color{20, 24, 30, 255});
+        rlPushMatrix();
+        rlTranslatef(o.position.x, o.position.y, o.position.z);
+        rlRotatef(o.rotation.y, 0.0f, 1.0f, 0.0f);
+        rlRotatef(o.rotation.x, 1.0f, 0.0f, 0.0f);
+        rlRotatef(o.rotation.z, 0.0f, 0.0f, 1.0f);
+        DrawCubeV({0.0f,0.0f,0.0f}, size, i == static_cast<std::size_t>(selected_) ? objectColor(static_cast<int>(i)) : Color{105, 139, 164, 255});
+        DrawCubeWiresV({0.0f,0.0f,0.0f}, size, Color{20, 24, 30, 255});
+        rlPopMatrix();
     }
     EndMode3D();
+    EndTextureMode();
 }
 
 void EditorApplication::drawEditorUI() {
@@ -88,6 +99,14 @@ void EditorApplication::drawEditorUI() {
         ImGui::EndMainMenuBar();
     }
 
+    ImGui::Begin("Scene View");
+    ImGui::TextDisabled("Right mouse: free camera | Scroll: camera movement");
+    const ImVec2 available = ImGui::GetContentRegionAvail();
+    if (available.x > 10.0f && available.y > 10.0f) {
+        rlImGuiImageRenderTextureFit(&viewport_, true);
+    }
+    ImGui::End();
+
     ImGui::Begin("Hierarchy");
     drawHierarchy();
     ImGui::End();
@@ -107,14 +126,13 @@ void EditorApplication::drawEditorUI() {
     ImGui::End();
 
     ImGui::Begin("Scene Controls");
-    if (ImGui::Button("Play")) { playing_ = true; paused_ = false; status_ = "Runtime preview started."; }
+    if (ImGui::Button("Play")) { playing_ = true; paused_ = false; status_ = "Preview state: playing."; }
     ImGui::SameLine();
-    if (ImGui::Button("Pause")) { if (playing_) paused_ = !paused_; status_ = paused_ ? "Runtime preview paused." : "Runtime preview resumed."; }
+    if (ImGui::Button("Pause")) { if (playing_) paused_ = !paused_; status_ = paused_ ? "Preview state: paused." : "Preview state: playing."; }
     ImGui::SameLine();
-    if (ImGui::Button("Stop")) { playing_ = false; paused_ = false; status_ = "Runtime preview stopped."; }
+    if (ImGui::Button("Stop")) { playing_ = false; paused_ = false; status_ = "Preview state: stopped."; }
     ImGui::SameLine();
     if (ImGui::Button("Save")) saveScene();
-    ImGui::TextDisabled("Right mouse: free camera");
     ImGui::End();
 
     ImGui::Begin("Assets");
