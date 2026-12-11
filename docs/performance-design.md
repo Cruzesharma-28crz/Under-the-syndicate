@@ -1,16 +1,12 @@
 # Performance design
 
-Target baseline: Intel Core i3-M 370-class CPU, 8 GB RAM and integrated graphics. Initial target: stable 30 FPS (33.33 ms frame budget), to be verified by profiling on actual hardware.
+Target baseline: Intel Core i3-M 370-class CPU, 8 GB RAM and integrated graphics. The initial target is a responsive editor and approximately 30 FPS in a small scene; this is a target to validate, not a measured guarantee.
 
-Required techniques:
-- Frustum culling using world-space bounds before draw submission.
-- Distance and projected-size LOD, with importance protection for mission-critical entities.
-- Chunk-based world streaming with a retention radius to reduce load/unload thrashing.
-- Renderer-side batching/instancing and material grouping.
-- Texture atlases where they reduce state changes and memory use.
-- Baked/static lighting for suitable environment geometry.
-- Strict shadow distance, resolution and caster budgets.
-- NPC simulation tiers and staggered updates.
-- Profiling-driven asset budgets and adaptive quality scaling.
-
-Current status: PACE LOD/simulation policy, adaptive quality, scheduler, CPU frustum/AABB test and chunk activation/retention are implemented. GPU rendering techniques remain required renderer milestones.
+- Start with simple geometry and conservative viewport dimensions.
+- Keep MSAA optional and allow it to be disabled.
+- Avoid expensive real-time shadows by default.
+- Use frustum culling, distance LOD and chunk streaming for large worlds.
+- Preserve adaptive quality and staggered simulation policies.
+- Cache dependencies and use parallel build limits on low-memory machines.
+- Profile CPU and GPU frame times before adding effects.
+- Provide low, balanced and high quality profiles in later editor settings.

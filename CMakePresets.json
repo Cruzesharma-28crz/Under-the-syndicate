@@ -1,56 +1,40 @@
 {
-  "version": 3,
-  "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 21,
-    "patch": 0
-  },
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
   "configurePresets": [
     {
-      "name": "debug",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/debug",
+      "name": "windows-msvc",
+      "displayName": "Windows x64 (Visual Studio 2022)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/windows",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "UTS_BUILD_TESTS": "ON",
-        "UTS_BUILD_DEMO": "ON"
+        "PACE_BUILD_EDITOR": "ON",
+        "PACE_BUILD_TESTS": "ON",
+        "PACE_ENABLE_ASSIMP": "ON",
+        "PACE_ENABLE_BULLET": "OFF"
       }
     },
     {
-      "name": "release",
+      "name": "ninja-release",
+      "displayName": "Ninja Release",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/release",
+      "binaryDir": "${sourceDir}/build/ninja-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "UTS_BUILD_TESTS": "ON",
-        "UTS_BUILD_DEMO": "ON"
+        "PACE_BUILD_EDITOR": "ON",
+        "PACE_BUILD_TESTS": "ON",
+        "PACE_ENABLE_ASSIMP": "ON",
+        "PACE_ENABLE_BULLET": "OFF"
       }
     }
   ],
   "buildPresets": [
-    {
-      "name": "debug",
-      "configurePreset": "debug"
-    },
-    {
-      "name": "release",
-      "configurePreset": "release"
-    }
+    { "name": "windows-release", "configurePreset": "windows-msvc", "configuration": "Release" },
+    { "name": "ninja-release", "configurePreset": "ninja-release" }
   ],
   "testPresets": [
-    {
-      "name": "debug",
-      "configurePreset": "debug",
-      "output": {
-        "outputOnFailure": true
-      }
-    },
-    {
-      "name": "release",
-      "configurePreset": "release",
-      "output": {
-        "outputOnFailure": true
-      }
-    }
+    { "name": "windows-release", "configurePreset": "windows-msvc", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "ninja-release", "configurePreset": "ninja-release", "output": { "outputOnFailure": true } }
   ]
 }
